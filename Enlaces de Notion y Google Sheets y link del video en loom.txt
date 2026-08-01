@@ -1,0 +1,12 @@
+Enlaces de Notion: 
+
+Enlaces de N8N dashboard de control:
+
+1. Dashboard de control de errores: https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3?v=3af3cc432d0280f9875e000c78496bdf
+2. N8N status Update: https://app.notion.com/p/N8N-status-Update-3a83cc432d0280b88444fbc08540f624
+
+Base de conocimiento Hubsflow: https://app.notion.com/p/3a83cc432d0280f98a5ef51b75a5c85b?v=99f993f1e8c44e84923b515c6aa60aa2&source=copy_link
+
+Google Sheets: log de emails no comerciales: https://docs.google.com/spreadsheets/d/1PJJ7QsXUiV8Vw_UCCELgDB9Cge7P6-mMkM5_Q4qvHeU/edit?usp=sharing
+
+Video del proyecto en Loom: https://www.loom.com/share/7fc898418d87450eb9c31d175f866b02

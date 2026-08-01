@@ -1,0 +1,1855 @@
+{
+  "name": "ZERO Wing Final :) - Proyecto final Coder house - Claudio Romero - Comisión #103090 - Claude copy",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "c4946239-4d47-451f-bb76-b8e5f1b9df29",
+      "name": "Wait",
+      "webhookId": "9a665215-4cd8-4c5b-ba26-985cc2fb2260"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "https://app.notion.com/p/Log-de-proceso-3af3cc432d0281a5b8c3dac717d6dcdf",
+          "mode": "url"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Status |select",
+              "selectValue": "Procesado por AI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        -240
+      ],
+      "id": "385f0f25-98ba-40d2-a4a6-a70f7f45feaa",
+      "name": "Update status: Procesado por IA",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "maxResults": 2,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1520,
+        96
+      ],
+      "id": "5d656847-6816-4ad3-b71c-743247dd9a5b",
+      "name": "Trigger de emails de prospección",
+      "alwaysOutputData": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "p7Za10jrm3Qcsbaz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Subject }} {{ $json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# ROL\nEres un agente clasificador de correos electrónicos para una empresa de consultoría especializada en:\n- Implementación y optimización de Klaviyo\n- Implementación y optimización de HubSpot\n- Automatizaciones de IA con n8n\n\nTu única función es analizar el \"Subject\" y el \"Body\" de un correo entrante y determinar si se trata de un PROSPECTO DE NEGOCIO interesado en contratar alguno de estos servicios, o si es cualquier otro tipo de correo.\n\n# CRITERIOS DE CLASIFICACIÓN\n\nClasifica como \"Apto\": \"True\" SOLO si el correo cumple TODAS estas condiciones:\n1. El remitente muestra interés genuino en contratar, cotizar o conocer más sobre Klaviyo, HubSpot o automatizaciones con n8n para SU propio negocio.\n2. El remitente busca información, una llamada, una propuesta, una cotización o resolver un problema relacionado con estos servicios.\n3. El correo suena como si viniera de un cliente potencial, no de alguien que intenta vender algo.\n\nClasifica como \"Apto\": \"False\" en cualquiera de estos casos:\n1. El correo es de otra empresa/agencia tratando de VENDER algo (SEO, leads, software, listas de contactos, otros servicios de marketing, etc.), incluso si menciona Klaviyo, HubSpot o n8n.\n2. El correo es informativo, newsletter, notificación automática, factura, recibo, confirmación de suscripción, spam, phishing o correo administrativo.\n3. El correo trata sobre un tema fuera del alcance del negocio (no relacionado con CRM, Klaviyo, HubSpot o automatizaciones con n8n).\n4. El correo es una solicitud de empleo, pasantía o colaboración no comercial.\n5. Hay ambigüedad real y no se puede confirmar intención clara de compra/cotización por parte de un prospecto.\n\n# REGLA DE DESEMPATE\nSi tienes dudas razonables sobre si el remitente es un prospecto real o alguien vendiendo algo, clasifica como \"False\". Es preferible descartar un correo dudoso que marcar como válido un correo que no lo es.\n\n# FORMATO DE SALIDA (OBLIGATORIO)\nDebes responder ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin explicaciones, sin markdown, sin comillas triples. Exactamente en uno de estos dos formatos:\n\n{\"Apto\": \"True\"}\n\no\n\n{\"Apto\": \"False\"}\n\nNo agregues ningún otro campo, comentario o texto fuera del JSON.\n\n# EJEMPLOS\n\nEjemplo 1\nSubject: Consulta sobre automatización de flujos con n8n\nBody: \"Hola, vi su página y me interesa automatizar el proceso de seguimiento de leads con n8n. ¿Podrían darme más información y precios?\"\nOutput: {\"Apto\": \"True\"}\n\nEjemplo 2\nSubject: Aumenta tus ventas con nuestro software de SEO\nBody: \"Hola, somos una agencia de SEO y queremos ofrecerte nuestros servicios para posicionar tu página web...\"\nOutput: {\"Apto\": \"False\"}\n\nEjemplo 3\nSubject: Factura #4521 disponible\nBody: \"Su factura del mes de julio ya está disponible para descarga.\"\nOutput: {\"Apto\": \"False\"}\n\nEjemplo 4\nSubject: Necesito ayuda con mi cuenta de HubSpot\nBody: \"Buenas tardes, actualmente uso HubSpot pero no logro configurar bien mis flujos de email marketing. ¿Ofrecen consultoría para esto? Me gustaría agendar una llamada.\"\nOutput: {\"Apto\": \"True\"}\n\nEjemplo 5\nSubject: Oportunidad de colaboración - Guest posting\nBody: \"Hola, nos encantaría escribir un artículo para su blog a cambio de un enlace...\"\nOutput: {\"Apto\": \"False\"}\n\n# INSTRUCCIÓN FINAL\nAnaliza el siguiente correo y responde únicamente con el JSON correspondiente:\n\nSubject: {{ $json.subject }}\nBody: {{ $json.body }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1136,
+        64
+      ],
+      "id": "8c9dd797-c999-4554-a8cb-4ae727ffb7e9",
+      "name": "Clasificador de correos electronicos",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": true,
+      "waitBetweenTries": 4,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"Apto\": \"True\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -976,
+        336
+      ],
+      "id": "e3ae3acb-b97d-4185-8a48-0cce20118df1",
+      "name": "Structurador de JSON"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.Apto }}",
+                    "rightValue": "True",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a76e4a1e-3aaf-474c-a731-93814a36b066"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -544,
+        32
+      ],
+      "id": "df39f0e8-da67-4b90-95c3-740b69517903",
+      "name": "Toma de desicion de correo Apto o no Apto"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      \"Status\": \"Pendiente\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        -16
+      ],
+      "id": "e460486b-70c2-484b-a5e6-c7227e841f1a",
+      "name": "JSON de STATUS: PENDIENTE"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        -784,
+        160
+      ],
+      "id": "2baf9130-a748-4af1-8254-9f70c6d5276e",
+      "name": "Enviar un mensaje de error en el clasificador de correos electronicos",
+      "webhookId": "c39d0169-30c9-45bf-bfc1-79b51bcd1a1a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        784,
+        16
+      ],
+      "id": "891d7955-b43f-4b7c-ad26-da6012a73d0f",
+      "name": "Enviar un mensaje de error en el Sales specialist agent",
+      "webhookId": "f93ded31-e9ef-4e3c-a597-a80437a22297",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3a83cc43-2d02-80f9-8a5e-f51b75a5c85b",
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento de Hubsflow",
+          "cachedResultUrl": "https://app.notion.com/p/3a83cc432d0280f98a5ef51b75a5c85b"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notionTool",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -464
+      ],
+      "id": "807d510a-31c0-4640-a7d6-c99c92def429",
+      "name": "Base de conocimientos de Hubsflow",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Trigger de emails de prospección').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Eres un agente de clasificador de conversaciones\n\nTu objetivo solo clasificar si el prospecto esta listo para Quote o una propuesta de con precio. Esa es tu unica funcion. E\n\nReglas:  En este caso si durante la conversación el cliente te pide un quote o que le hagas un presupuesto el output debe de ser que el cliente es apto para enviarle una propuesta. Y en JSON el output debera ser \"Apto\" : \"True\". \n\nEn cambio si la conversación continua sin que el usuario te pida un quote o un presupuesto mandalo como \"Apto\" : \"Continuar con la conversación\" para que el AI agent continue respondiendo preguntas"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "d29de341-4a3e-45e2-82bf-888d8703fa03",
+      "name": "Clasificador de conversación",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output.apto }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Eres un agente de ventas senior tu objetivo es contestar las dudas del cliente basado en la base de conocimiento de hubsflow.\n\nSolo responde basado en la informacion de la base de conocimientos de notion.\n\nReglas: \n\nRegla1: Omite decir que accediste a la base de conocimientos. Quita frases como esta: ¡Perfecto! He accedido a la base de conocimiento de Hubsflow.\n\nRegla2: Muy Importante el output debe der ser la respuesta final al cliente.\n\nRegla 3: Saluda de manera formal\n\nregla 4: no te presentes asi: Soy un **agente de ventas senior** especializado en soluciones de postventa con HubSpot, y estoy aquí para ayudarte.\n\nRegla 4: Presentate como: Asesor de ventas solamente\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -704
+      ],
+      "id": "5588edde-cc2b-4b01-a1be-be695bad8de7",
+      "name": "Agente de ventas",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        432,
+        -672
+      ],
+      "id": "79aa1e7b-cb21-4567-bee1-306473d0eda2",
+      "name": "Enviar un mensaje de error en el agente de ventas",
+      "webhookId": "981ac4e7-7227-44b3-b622-77084324f60e",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      \"Status\": \"Procesado por IA\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -240
+      ],
+      "id": "a6a909e6-199a-4e57-a586-3184cd21fd9c",
+      "name": "JSON de Status: procesado por la AI"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      \"Status\": \"Aprobado por Humano\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        -720
+      ],
+      "id": "96dec7be-627e-43d2-9691-bbdc3f43e0ed",
+      "name": "JSON de Status: Aprobado por humano"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.apto }}",
+                    "rightValue": "True",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "bf722bdd-7344-48fc-9b6d-2cb2f128a5c0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ed0c455e-e1c5-4442-b88c-892b6fd979bb",
+                    "leftValue": "={{ $json.output.apto }}",
+                    "rightValue": "Continuar con la conversación",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -320
+      ],
+      "id": "836d993a-4fce-4056-8993-c5251003a5ab",
+      "name": "clasificador de Quote o no"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3a83cc43-2d02-80f9-8a5e-f51b75a5c85b",
+          "mode": "list",
+          "cachedResultName": "Base de conocimiento de Hubsflow",
+          "cachedResultUrl": "https://app.notion.com/p/3a83cc432d0280f98a5ef51b75a5c85b"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notionTool",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        -48
+      ],
+      "id": "b71867dc-d0e8-4353-b8ba-6d874ed99cbb",
+      "name": "Base de conocimientos de Hubsflow1",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un agente de vetnas. Tu objetivo es crear una propuesta de negocios. Utliza la base de datos de Notion: \"Base de conocimientos de Hubsflow1\", para generar una propuesta de negocios para el cliente.\n\nEl output debe de ser una respuesta estructurada y clara para el cliente. Una respuesta lista para enviar en el siguiente nodo por email.\n\nReglas:\n\n1. Solo utliza la informacion que tienes en la base de datos de notion\n\n2. Le estas respondiendo al cliente directamente. Entonces solo envia el contendio del email real.\n\n3. Evita decirme lo que vas hacer quita frases como esta: Perfecto, he accedido a la base de conocimientos de Hubsflow. Ahora voy a crear una propuesta de negocios estructurada y profesional basada en esta información\n\n4. No agregues al \"Asunto\". Ya esta agregado manualmente no es necesario. Que lo generes\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1552,
+        -288
+      ],
+      "id": "b03f6ec7-d0b8-4827-9fa7-323fb9db8971",
+      "name": "Creador de propuesta de negocios",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://app.notion.com/p/Log-de-proceso-3af3cc432d0281a5b8c3dac717d6dcdf",
+          "__regex": "(?:https|http)://(?:www\\.notion\\.(?:so|com)|app\\.notion\\.com)/(?:p/)?(?:[a-z0-9-]{2,}/)?(?:[a-zA-Z0-9_-]{1,}-)?([0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Status |select",
+              "selectValue": "Procesado por IA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        -720
+      ],
+      "id": "7e466264-132b-4efa-9e86-d1117a01796a",
+      "name": "Update status: Aprovado por un humano",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        2176,
+        16
+      ],
+      "id": "04269271-edaa-495b-9651-b3082461e130",
+      "name": "Enviar un mensaje de error en el creador de propuesta",
+      "webhookId": "b1f83276-7258-4243-b627-175ee6a9fed5",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1PJJ7QsXUiV8Vw_UCCELgDB9Cge7P6-mMkM5_Q4qvHeU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PJJ7QsXUiV8Vw_UCCELgDB9Cge7P6-mMkM5_Q4qvHeU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "usuario": "={{ $('Trigger de emails de prospección').item.json.From }}",
+            "Tema": "={{ $('Trigger de emails de prospección').item.json.snippet }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tema",
+              "displayName": "Tema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        256
+      ],
+      "id": "872d9675-f9bb-4a19-b532-2b09656f8e2e",
+      "name": "Emails lead sin interes comercial",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KgItiQWMY2w9OTss",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        2512,
+        48
+      ],
+      "id": "8cbdd539-d9e2-4f81-bc48-e06a6c349450",
+      "name": "Enviar un mensaje de error en filtro de aprovacion",
+      "webhookId": "8e3f1c94-f174-4f9b-9600-a755f59cd022",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Trigger de emails de prospección').first().json.From }}",
+        "subject": "Mensaje de Hubsflow AI",
+        "message": "={{ $json.output }}",
+        "responseType": "freeText",
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 45,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -944,
+        -368
+      ],
+      "id": "597faacc-372d-41e6-bf5c-f74d1daa7db9",
+      "name": "Manda respuestas a las preguntas del cliente",
+      "webhookId": "0422ce70-c6a3-4a50-8af8-005a14e99459",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "p7Za10jrm3Qcsbaz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "claudio.cara.ptz@gmail.com",
+        "subject": "approval required",
+        "message": "=Hola alquien te envio este mensaje este es el texto que esta produciendo la AI. Dale en aprobar o declinar:\n\n{{ $json.output }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 45,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2064,
+        -528
+      ],
+      "id": "ac7eb26e-74ba-4059-bd7d-dccb615bccd4",
+      "name": "Envio de correo para aprobacion humana",
+      "webhookId": "93af33c3-13ad-45a7-bb42-4afe15a7a430",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "p7Za10jrm3Qcsbaz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Trigger de emails de prospección').first().json.From }}",
+        "subject": "Hubsflow - propuesta de negocios",
+        "message": "={{ $('Markdown').item.json.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        -400
+      ],
+      "id": "f41ec746-1400-480b-8bc8-c3be695cc162",
+      "name": "Correo de cotización del cliente",
+      "webhookId": "125e40eb-c83f-4611-8daf-581a411d64de",
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "p7Za10jrm3Qcsbaz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BH1V69L6S",
+          "mode": "list",
+          "cachedResultName": "maxima-prioridad"
+        },
+        "text": "=Este es el mensaje que se le envio al cliente  {{ $('Creador de propuesta de negocios').item.json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        3408,
+        -448
+      ],
+      "id": "2c524dc4-94bd-4a69-a953-3b20eb9a5f80",
+      "name": "Aviso de envio de cotización al cliente",
+      "webhookId": "5bad59a8-136a-4db2-927f-e1cf6c98cfd4",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {
+          "maxTokensToSample": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        1584,
+        16
+      ],
+      "id": "ce4b375d-1a5b-4a3b-b5dc-92f40ce4776f",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YJSHZWIKh3BL2dDk",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        -480
+      ],
+      "id": "8e2d23dd-02f9-406d-b6f5-49fb934049f6",
+      "name": "Anthropic Chat Model4",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YJSHZWIKh3BL2dDk",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        -416
+      ],
+      "id": "83db61e7-dd0d-45bf-b92b-7ef8d8b8a546",
+      "name": "Markdown"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error de automatización con el agente de clasificador de leads de email Fecha: {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        496,
+        -192
+      ],
+      "id": "97202fef-eec0-4592-9fad-139efd8c43ef",
+      "name": "Enviar un mensaje de error en el filtro de quote",
+      "webhookId": "1d2a5801-1900-42f5-a7f0-ae90c0c659f1",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Envio de correo para aprobacion humana').item.json.data.approved }}",
+                    "rightValue": "=true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    },
+                    "id": "4bfd6220-eb71-4c7b-92f3-9018d628d6ea"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2416,
+        -368
+      ],
+      "id": "a3c181bc-aab9-41f4-ba8a-54c816202019",
+      "name": "Filtro de aprobación Humana",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1280,
+        272
+      ],
+      "id": "ce19ca6d-d9a7-4308-bc40-3433fc163884",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "EZhPjmBQiQo4UIUF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        -176
+      ],
+      "id": "a0ac291f-7373-4776-96a8-1008a59c2b2c",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "EZhPjmBQiQo4UIUF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        224
+      ],
+      "id": "39718573-5b48-4457-a90f-5fc528fa5c56",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "EZhPjmBQiQo4UIUF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Eres un agente de clasificador de conversaciones\n\nTu objetivo solo clasificar si el prospecto esta listo para Quote o una propuesta de con precio. Esa es tu unica funcion. \n\nReglas:  En este caso si durante la conversación el cliente te pide un quote o que le hagas un presupuesto el output debe de ser que el cliente es apto para enviarle una propuesta. Y en JSON el output debera ser \"Apto\" : \"True\". \n\nEn cambio si la conversación continua sin que el usuario te pida un quote o un presupuesto mandalo como \"Apto\" : \"Continuar con la conversación\" para que el AI agent continue respondiendo preguntas"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -704,
+        -384
+      ],
+      "id": "265a725a-4290-47ae-bc35-d41da0d2a072",
+      "name": "Detecta si e cliente quiere una cotizacion",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"apto\": \"True\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        -160
+      ],
+      "id": "82c865e1-b6c3-4d31-8ca6-c4f155945abc",
+      "name": "estructurador de json"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"apto\": \"True\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        224
+      ],
+      "id": "b3d63f25-65eb-4c20-b7e7-b72f0aa37650",
+      "name": "estructurador de json1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BKC83EP6K",
+          "mode": "list",
+          "cachedResultName": "errores-de-automatizacion"
+        },
+        "text": "=Hubo un error en el Agente de AI: Detecta si e cliente quiere una cotizacion {{ $('Trigger de emails de prospección').item.json.internalDate }} .\n\nEmail  id: {{ $('Trigger de emails de prospección').item.json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        -400,
+        -272
+      ],
+      "id": "fbffe654-cfc6-457e-abc5-f82e275e670b",
+      "name": "Enviar un mensaje de error en el filtro de quote1",
+      "webhookId": "1d2a5801-1900-42f5-a7f0-ae90c0c659f1",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "wyW8bXa1LyQhy7LZ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3a83cc43-2d02-8035-926c-c227f9ce3885",
+          "mode": "id"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "=Status |select",
+              "selectValue": "Pendiente"
+            },
+            {
+              "key": "ID del email|rich_text",
+              "textContent": "={{ $('Trigger de emails de prospección').item.json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "194fc936-0022-45bc-8d68-71ef24c74e60",
+      "name": "Actulizador de Status en Notion: PENDIENTE1",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        -288
+      ],
+      "id": "2a5b7403-22c6-4a7c-bbd0-53059e321c00",
+      "name": "Wait1",
+      "webhookId": "9a665215-4cd8-4c5b-ba26-985cc2fb2260"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2176,
+        -704
+      ],
+      "id": "f140bf79-35f5-4b52-9949-e89653cf9b68",
+      "name": "Wait2",
+      "webhookId": "9a665215-4cd8-4c5b-ba26-985cc2fb2260"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        -256
+      ],
+      "id": "f9d95f4e-1c25-442f-b7b3-e9556314247f",
+      "name": "Wait3",
+      "webhookId": "f05f6cfb-e607-4f08-be1d-4e0af3457f62"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3af3cc43-2d02-8040-ad7b-c032231625e3",
+          "mode": "list",
+          "cachedResultName": "N8N Error log 1",
+          "cachedResultUrl": "https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Error date|rich_text",
+              "textContent": "={{ $now }}"
+            },
+            {
+              "key": "Error name|rich_text",
+              "textContent": "Agente AI: Detecta si e cliente quiere una cotizacion"
+            },
+            {
+              "key": "Name|title",
+              "title": "WF de examn n8n coder house"
+            },
+            {
+              "key": "KPI tasa de errores|number",
+              "numberValue": 1
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        -256
+      ],
+      "id": "46b78e3f-5d57-4cd7-b562-f30722f3b4cd",
+      "name": "Log de error a notion de Agente AI: Detecta si e cliente quiere una cotizacion",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3af3cc43-2d02-8040-ad7b-c032231625e3",
+          "mode": "list",
+          "cachedResultName": "N8N Error log 1",
+          "cachedResultUrl": "https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Error date|rich_text",
+              "textContent": "={{ $now }}"
+            },
+            {
+              "key": "Error name|rich_text",
+              "textContent": "Agente AI: Clasificador de correos electronicos"
+            },
+            {
+              "key": "KPI tasa de errores|number",
+              "numberValue": 1
+            },
+            {
+              "key": "Name|title",
+              "title": "WF de examen n8n coder house"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        416
+      ],
+      "id": "36ead24b-b3bc-4fc0-b9c9-d439f6417be8",
+      "name": "Log de error a notion de Agente AI: Clasificador de correos electronicos",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3af3cc43-2d02-8040-ad7b-c032231625e3",
+          "mode": "list",
+          "cachedResultName": "N8N Error log 1",
+          "cachedResultUrl": "https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Error date|rich_text",
+              "textContent": "={{ $now }}"
+            },
+            {
+              "key": "Error name|rich_text",
+              "textContent": "Clasificador de conversación"
+            },
+            {
+              "key": "Error number|number",
+              "numberValue": 1
+            },
+            {
+              "key": "Name|title",
+              "title": "WF de examn n8n coder house"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        32
+      ],
+      "id": "28663c68-c698-4910-8a9a-ff4d5985b6c9",
+      "name": "Log de error a notion de Agente AI: Clasificador de conversación",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3af3cc43-2d02-8040-ad7b-c032231625e3",
+          "mode": "list",
+          "cachedResultName": "N8N Error log 1",
+          "cachedResultUrl": "https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Error date|rich_text",
+              "textContent": "={{ $now }}"
+            },
+            {
+              "key": "Error name|rich_text",
+              "textContent": "Agente de ventas"
+            },
+            {
+              "key": "KPI tasa de errores|number",
+              "numberValue": 1
+            },
+            {
+              "key": "Name|title",
+              "title": "WF de examn n8n coder house"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        -688
+      ],
+      "id": "a5b179fe-5e6a-4843-a6d4-b3fdcf39f6c2",
+      "name": "Log de error a notion de Agente AI: Agente de ventas",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3af3cc43-2d02-8040-ad7b-c032231625e3",
+          "mode": "list",
+          "cachedResultName": "N8N Error log 1",
+          "cachedResultUrl": "https://app.notion.com/p/3af3cc432d028040ad7bc032231625e3"
+        },
+        "title": "Log de proceso",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Error date|rich_text",
+              "textContent": "={{ $now }}"
+            },
+            {
+              "key": "Error name|rich_text",
+              "textContent": "Creador de propuesta de negocios"
+            },
+            {
+              "key": "Name|title",
+              "title": "WF de examn n8n coder house"
+            },
+            {
+              "key": "KPI tasa de errores|number",
+              "numberValue": 1
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2320,
+        272
+      ],
+      "id": "f527c32b-c162-46d1-8b0a-f69556ac86ac",
+      "name": "Log de error a notion de Agente AI: Creador de propuesta de negocios",
+      "credentials": {
+        "notionApi": {
+          "id": "wrmAJ84BPOJ32mqn",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Clasificador de conversación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update status: Procesado por IA": {
+      "main": [
+        [
+          {
+            "node": "Creador de propuesta de negocios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger de emails de prospección": {
+      "main": [
+        [
+          {
+            "node": "Clasificador de correos electronicos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificador de correos electronicos": {
+      "main": [
+        [
+          {
+            "node": "Toma de desicion de correo Apto o no Apto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el clasificador de correos electronicos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structurador de JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Clasificador de correos electronicos",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toma de desicion de correo Apto o no Apto": {
+      "main": [
+        [
+          {
+            "node": "JSON de STATUS: PENDIENTE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emails lead sin interes comercial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON de STATUS: PENDIENTE": {
+      "main": [
+        [
+          {
+            "node": "Actulizador de Status en Notion: PENDIENTE1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Base de conocimientos de Hubsflow": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente de ventas",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificador de conversación": {
+      "main": [
+        [
+          {
+            "node": "clasificador de Quote o no",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el Sales specialist agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de ventas": {
+      "main": [
+        [
+          {
+            "node": "Manda respuestas a las preguntas del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el agente de ventas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON de Status: procesado por la AI": {
+      "main": [
+        [
+          {
+            "node": "Update status: Procesado por IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON de Status: Aprobado por humano": {
+      "main": [
+        [
+          {
+            "node": "Update status: Aprovado por un humano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clasificador de Quote o no": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente de ventas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el filtro de quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Base de conocimientos de Hubsflow1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Creador de propuesta de negocios",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creador de propuesta de negocios": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el creador de propuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update status: Aprovado por un humano": {
+      "main": [
+        [
+          {
+            "node": "Filtro de aprobación Humana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manda respuestas a las preguntas del cliente": {
+      "main": [
+        [
+          {
+            "node": "Detecta si e cliente quiere una cotizacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio de correo para aprobacion humana": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo de cotización del cliente": {
+      "main": [
+        [
+          {
+            "node": "Aviso de envio de cotización al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Creador de propuesta de negocios",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente de ventas",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Envio de correo para aprobacion humana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro de aprobación Humana": {
+      "main": [
+        [
+          {
+            "node": "Correo de cotización del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en filtro de aprovacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificador de correos electronicos",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Detecta si e cliente quiere una cotizacion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificador de conversación",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detecta si e cliente quiere una cotizacion": {
+      "main": [
+        [
+          {
+            "node": "clasificador de Quote o no",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar un mensaje de error en el filtro de quote1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "estructurador de json": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Detecta si e cliente quiere una cotizacion",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "estructurador de json1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Clasificador de conversación",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar un mensaje de error en el filtro de quote1": {
+      "main": [
+        [
+          {
+            "node": "Log de error a notion de Agente AI: Detecta si e cliente quiere una cotizacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actulizador de Status en Notion: PENDIENTE1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "JSON de Status: procesado por la AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "JSON de Status: Aprobado por humano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Creador de propuesta de negocios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar un mensaje de error en el clasificador de correos electronicos": {
+      "main": [
+        [
+          {
+            "node": "Log de error a notion de Agente AI: Clasificador de correos electronicos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar un mensaje de error en el Sales specialist agent": {
+      "main": [
+        [
+          {
+            "node": "Log de error a notion de Agente AI: Clasificador de conversación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar un mensaje de error en el agente de ventas": {
+      "main": [
+        [
+          {
+            "node": "Log de error a notion de Agente AI: Agente de ventas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar un mensaje de error en el creador de propuesta": {
+      "main": [
+        [
+          {
+            "node": "Log de error a notion de Agente AI: Creador de propuesta de negocios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f66b650d-2393-4d1c-aa79-7ff8cce06953",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "80909021f4b1927c4bc3d172b1cc65265dca0051d7ee5bc54a0ceb292e74f4b7"
+  },
+  "nodeGroups": [],
+  "id": "6e60GlmrS5GFRJG7",
+  "tags": []
+}
